@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ithaka
 
-## Getting Started
+Cold emailing tool. Next.js (App Router) + TypeScript + NextAuth v5 + Drizzle + Postgres (Docker).
 
-First, run the development server:
+## Setup
 
-```bash
+Copy `.env.example` to `.env.local` and fill in `AUTH_SECRET` (`npx auth secret`), the Google OAuth
+credentials and `OLLAMA_MODEL`. Then start Postgres 17 in Docker on :5432, apply the migrations and
+run the app on http://localhost:3000:
+
+```powershell
+npm install
+npm run db:up
+npm run db:migrate
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Google Cloud Console → OAuth client → **Authorized redirect URI** must be exactly
+`http://localhost:3000/api/auth/callback/google` (NextAuth's callback route).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| script | what |
+| --- | --- |
+| `db:up` / `db:down` | start / stop the Postgres container (data persists in a Docker volume) |
+| `db:generate` | create a migration after editing `src/db/schema.ts` |
+| `db:migrate` | apply migrations |
+| `db:studio` | browse the DB in Drizzle Studio |
 
-## Learn More
+## Data model
 
-To learn more about Next.js, take a look at the following resources:
+- `accounts`: login identity (email, password hash or Google id). Created at signup.
+- `users`: confirmed profile. `id` is the PK and is the same id as the account. Every column is required.
+  The row is created only when the user confirms their parsed resume.
+- `experiences` / `projects`: `user_id` FK → `users.id`. Optional fields. `description` holds the
+  resume text the user confirmed; `summary` is NULL until the Ollama model fills it in (not built yet).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Flow
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`/` → not logged in: `/login` → no confirmed profile: `/onboarding` (upload PDF → review/edit parsed
+data → confirm & save) → `/dashboard`. "Edit profile" reopens `/onboarding` prefilled from the DB.
 
-## Deploy on Vercel
+## Layout
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/auth.ts`: NextAuth config (Google + email/password, JWT sessions)
+- `src/lib/profile.ts`: zod schema for the profile draft, shared by client and server
+- `src/lib/resume/sections.ts`: PDF → `docmarrow` blocks → sections, by matching headings against
+  keyword groups (e.g. work/experience/employment/internship → experience; tools/technologies/tech stack/skills → skills)
+- `src/lib/resume/llm.ts` + `index.ts`: Ollama extracts the fields (3 parallel calls: profile, experiences, projects).
+  Needs Ollama running and `OLLAMA_MODEL` set in `.env.local`.
+- `src/app/api/resume/parse`: parses an uploaded PDF and returns the draft. **Stores nothing.**
+- `src/app/onboarding`: upload + confirmation form; `actions.ts` saves on confirm (one transaction)
