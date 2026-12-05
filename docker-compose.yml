@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: ithaka-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ithaka
+      POSTGRES_PASSWORD: ithaka
+      POSTGRES_DB: ithaka
+    ports:
+      - "5432:5432"
+    volumes:
+      - ithaka-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ithaka -d ithaka"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  ithaka-pgdata:
