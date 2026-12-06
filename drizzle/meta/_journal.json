@@ -8,6 +8,27 @@
       "when": 1796498880065,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796557624043,
+      "tag": "0001_startups_founders_emails",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796563442532,
+      "tag": "0002_admins",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796580180288,
+      "tag": "0003_startup_websites_smtp_budget",
+      "breakpoints": true
     }
   ]
 }

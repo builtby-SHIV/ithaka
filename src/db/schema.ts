@@ -53,11 +53,20 @@ export const projects = pgTable(
   (t) => [index("projects_user_idx").on(t.userId)],
 );
 
+export const admins = pgTable("admins", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  username: text("username").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const startups = pgTable("startups", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull().unique(),
   description: text("description"),
   tags: text("tags").array(),
+  website: text("website"),
+  emailDomain: text("email_domain"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -88,10 +97,16 @@ export const founderEmails = pgTable(
   (t) => [unique("founder_emails_founder_email_unique").on(t.founderId, t.email), index("founder_emails_founder_idx").on(t.founderId)],
 );
 
+export const smtpBudget = pgTable("smtp_budget", {
+  sender: text("sender").primaryKey(),
+  nextSlot: timestamp("next_slot", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type Account = typeof accounts.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type Experience = typeof experiences.$inferSelect;
 export type Project = typeof projects.$inferSelect;
+export type Admin = typeof admins.$inferSelect;
 export type Startup = typeof startups.$inferSelect;
 export type Founder = typeof founders.$inferSelect;
 export type FounderEmail = typeof founderEmails.$inferSelect;
