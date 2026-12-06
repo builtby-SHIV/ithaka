@@ -2,6 +2,9 @@
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["docmarrow"],
+  experimental: {
+    serverActions: { bodySizeLimit: "4mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {
