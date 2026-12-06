@@ -1,0 +1,20 @@
+[
+  {"name": "Emergent Labs", "website": "https://emergent.sh", "founders": ["Mukund Jha", "Madhav Jha"]},
+  {"name": "TrueHuman.ID", "website": "https://truehuman.id", "founders": ["Ankush Dharkar"]},
+  {"name": "HydraDB", "website": "https://hydradb.com", "founders": ["Nishkarsh Srivastava"]},
+  {"name": "Composio", "website": "https://composio.dev", "founders": ["Karan Vaidya", "Soham Ganatra"]},
+  {"name": "Awiros", "website": "https://awiros.com", "founders": ["Vikram Gupta"]},
+  {"name": "Cardboard", "website": "https://cardboard.ai", "founders": ["Saksham Aggarwal", "Ishan Sharma"]},
+  {"name": "RamAIn", "website": "https://ramain.ai", "founders": ["Shourya Vir Jain", "Vansh Ramani"]},
+  {"name": "Craze", "website": "https://www.craze.ai", "founders": ["Kabir Nagral", "Deepit Patil"]},
+  {"name": "Writesonic", "website": "https://writesonic.com", "founders": ["Samanyou Garg"]},
+  {"name": "Khatabook", "website": "https://khatabook.com", "founders": ["Ravish Naresh"]},
+  {"name": "Dockup", "website": "https://getdockup.com", "founders": ["Yuva Kumar", "Emil Soman"]},
+  {"name": "Backdoor AI", "website": "https://backdoorai.app", "founders": ["Sarvagya Kulshreshtha", "Nikhil Sheoran"]},
+  {"name": "Ressl AI", "website": "https://www.ressl.ai", "founders": ["Arushi Gandhi", "Abhishek E"]},
+  {"name": "Efficient Computation", "website": "https://ecomp.so", "founders": ["Samrath Chadha"]},
+  {"name": "Bolna AI", "website": "https://bolna.ai", "founders": ["Maitreya Wagh", "Prateek Sachan"]},
+  {"name": "Hasura", "website": "https://hasura.io", "founders": ["Tanmai Gopal", "Rajoshi Ghosh"]},
+  {"name": "Sarvam AI", "website": "https://www.sarvam.ai", "founders": ["Vivek Raghavan", "Pratyush Kumar"]},
+  {"name": "Twelve Labs", "website": "https://www.twelvelabs.io", "founders": ["Jae Lee", "Aiden Lee", "Soyoung Lee", "Dave Chung", "SJ Kim"]}
+]
