@@ -11,14 +11,20 @@
     "db:down": "docker compose down",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "db:seed": "tsx src/db/seed/seed-startups.ts",
+    "admin:create": "tsx src/db/seed/create-admin.ts",
+    "worker": "tsx src/worker/index.ts",
+    "verify:requeue": "tsx src/db/seed/requeue-verify.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "docmarrow": "^1.1.1",
     "drizzle-orm": "^0.45.4",
+    "jose": "^6.3.0",
     "next": "16.5.0",
     "next-auth": "^5.0.0-beta.32",
+    "pg-boss": "^12.41.0",
     "postgres": "^4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -36,6 +42,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }
