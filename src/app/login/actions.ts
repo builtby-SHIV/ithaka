@@ -16,8 +16,15 @@ const signupSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters").max(128),
 });
 
+const loginSchema = z.object({
+  email: z.email("Enter a valid email").trim().toLowerCase(),
+  password: z.string().min(1, "Enter your password").max(128, "Invalid email or password."),
+});
+
+const echoSchema = z.object({ name: z.string().catch(""), email: z.string().catch("") });
+
 export async function signup(_: AuthState, formData: FormData): Promise<AuthState> {
-  const echo = { name: String(formData.get("name") ?? ""), email: String(formData.get("email") ?? "") };
+  const echo = echoSchema.parse(Object.fromEntries(formData));
   const parsed = signupSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { ...echo, error: parsed.error.issues[0].message };
   const { name, email, password } = parsed.data;
@@ -30,13 +37,12 @@ export async function signup(_: AuthState, formData: FormData): Promise<AuthStat
 }
 
 export async function login(_: AuthState, formData: FormData): Promise<AuthState> {
-  const echo = { email: String(formData.get("email") ?? "") };
+  const { email: echoEmail } = echoSchema.parse(Object.fromEntries(formData));
+  const echo = { email: echoEmail };
+  const parsed = loginSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { ...echo, error: parsed.error.issues[0].message };
   try {
-    await signIn("credentials", {
-      email: formData.get("email"),
-      password: formData.get("password"),
-      redirectTo: "/",
-    });
+    await signIn("credentials", { ...parsed.data, redirectTo: "/" });
   } catch (e) {
     if (e instanceof AuthError) {
       if (e.type === "CredentialsSignin" && "code" in e && e.code === "google_only") {

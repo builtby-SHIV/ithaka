@@ -16,6 +16,8 @@ const credentialsSchema = z.object({
   password: z.string().min(1),
 });
 
+const uidSchema = z.uuid().catch("");
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
   pages: { signIn: "/login", error: "/login" },
@@ -50,7 +52,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return token;
     },
     session({ session, token }) {
-      session.user.id = token.uid as string;
+      session.user.id = uidSchema.parse(token.uid);
       return session;
     },
   },

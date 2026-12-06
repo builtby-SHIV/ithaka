@@ -1,10 +1,13 @@
 import "server-only";
 import { z } from "zod";
+import { env } from "@/env";
 
 export class LlmError extends Error {}
 
-const OLLAMA_URL = process.env.OLLAMA_URL || "http://localhost:11434";
 const TIMEOUT_MS = 120_000;
+
+const chatResponse = z.object({ message: z.object({ content: z.string() }) });
+const errorResponse = z.object({ error: z.string() });
 
 const RULES = `Rules:
 - Use only information present in the resume text. Never invent or guess.
@@ -13,7 +16,7 @@ const RULES = `Rules:
 - Ignore dates.`;
 
 export async function extract<T extends z.ZodType>(schema: T, task: string, resumeText: string): Promise<z.infer<T>> {
-  const model = process.env.OLLAMA_MODEL;
+  const { OLLAMA_URL, OLLAMA_MODEL: model } = env();
   if (!model) throw new LlmError("OLLAMA_MODEL is not set in .env.local.");
 
   let res: Response;
@@ -39,14 +42,15 @@ export async function extract<T extends z.ZodType>(schema: T, task: string, resu
   }
 
   if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new LlmError(`Ollama error: ${body.error ?? res.statusText}`);
+    const body = errorResponse.safeParse(await res.json().catch(() => null));
+    throw new LlmError(`Ollama error: ${body.success ? body.data.error : res.statusText}`);
   }
 
-  const data = (await res.json()) as { message?: { content?: string } };
+  const data = chatResponse.safeParse(await res.json().catch(() => null));
+  if (!data.success) throw new LlmError("Ollama returned an unexpected response.");
   let json: unknown;
   try {
-    json = JSON.parse(data.message?.content ?? "");
+    json = JSON.parse(data.data.message.content);
   } catch {
     throw new LlmError("The resume model returned invalid JSON.");
   }

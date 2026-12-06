@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { auth } from "@/auth";
 import { AuthForm } from "./auth-form";
 import { googleSignIn } from "./actions";
@@ -9,10 +10,12 @@ const ERRORS: Record<string, string> = {
   Configuration: "Sign-in is misconfigured on the server.",
 };
 
+const searchSchema = z.object({ error: z.string().optional().catch(undefined) });
+
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if ((await auth())?.user?.id) redirect("/");
-  const { error } = await searchParams;
-  const message = typeof error === "string" ? (ERRORS[error] ?? "Sign-in failed. Please try again.") : null;
+  const { error } = searchSchema.parse(await searchParams);
+  const message = error ? (ERRORS[error] ?? "Sign-in failed. Please try again.") : null;
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">

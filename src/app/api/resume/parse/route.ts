@@ -1,17 +1,25 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { getCurrentAccount } from "@/lib/current-user";
 import { LlmError, parseResume } from "@/lib/resume";
 
 const MAX_BYTES = 5 * 1024 * 1024;
+
+const uploadSchema = z.object({
+  file: z
+    .instanceof(File, { message: "No file uploaded" })
+    .refine((f) => f.size > 0, "No file uploaded")
+    .refine((f) => f.size <= MAX_BYTES, "File must be under 5 MB"),
+});
 
 export async function POST(req: Request) {
   const current = await getCurrentAccount();
   if (!current) return NextResponse.json({ error: "Not logged in" }, { status: 401 });
 
   const form = await req.formData().catch(() => null);
-  const file = form?.get("file");
-  if (!(file instanceof File)) return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
-  if (file.size > MAX_BYTES) return NextResponse.json({ error: "File must be under 5 MB" }, { status: 400 });
+  const upload = uploadSchema.safeParse(form ? Object.fromEntries(form) : {});
+  if (!upload.success) return NextResponse.json({ error: upload.error.issues[0].message }, { status: 400 });
+  const { file } = upload.data;
 
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") {
