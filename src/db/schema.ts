@@ -257,6 +257,10 @@ export const emailDrafts = pgTable(
     instruction: text("instruction"),
     model: text("model").notNull(),
     version: integer("version").notNull().default(1),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    sentTo: text("sent_to"),
+    sentFrom: text("sent_from"),
+    gmailMessageId: text("gmail_message_id"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -284,13 +288,17 @@ export type Project = typeof projects.$inferSelect;
 export type Admin = typeof admins.$inferSelect;
 export type Startup = typeof startups.$inferSelect;
 export type Founder = typeof founders.$inferSelect;
-export const calendarConnections = pgTable("calendar_connections", {
+export const googleConnections = pgTable("google_connections", {
   accountId: uuid("account_id")
     .primaryKey()
     .references(() => accounts.id, { onDelete: "cascade" }),
   googleEmail: text("google_email"),
   refreshToken: text("refresh_token").notNull(),
+  scopes: text("scopes").notNull().default(""),
   createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
 });

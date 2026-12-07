@@ -11,11 +11,12 @@ import { db } from "@/db";
 import { founderEmails, founders, startups } from "@/db/schema";
 import { requireAccount } from "@/lib/current-user";
 import {
-  CalendarError,
   listEvents,
   openCalendar,
   type CalendarEvent,
-} from "@/lib/google-calendar";
+} from "@/lib/google/calendar";
+import { googleErrorMessage } from "@/lib/google/errors";
+import { GoogleError } from "@/lib/google/oauth";
 import {
   addDays,
   dayKey,
@@ -25,21 +26,9 @@ import {
 } from "@/lib/zoned-time";
 import { disconnect } from "./actions";
 
-const ERRORS: Record<string, string> = {
-  config:
-    "Google sign-in isn't set up on this server, so Calendar can't connect yet.",
-  denied: "You didn't give Ithaka access, so nothing was connected.",
-  missing_scope:
-    "Google didn't share your calendar. Connect again and tick the box that lets Ithaka see your calendar.",
-  no_refresh_token:
-    "Google didn't give Ithaka a lasting connection. Try connecting again.",
-  state: "The connection request expired. Try connecting again.",
-  failed: "Google couldn't complete the connection. Try connecting again.",
-};
-
 const searchSchema = z.object({
   week: z.coerce.number().int().min(-52).max(52).catch(0),
-  error: z.string().optional().catch(undefined),
+  google_error: z.string().optional().catch(undefined),
 });
 
 type FounderHit = { founder: string; startup: string; startupId: string };
@@ -79,7 +68,9 @@ function ConnectCard({ error }: { error?: string }) {
         </div>
         {error && <Alert variant="error">{error}</Alert>}
         <Button asChild>
-          <a href="/api/calendar/connect">Connect Google Calendar</a>
+          <a href="/api/google/connect?feature=calendar&next=/calendar">
+            Connect Google Calendar
+          </a>
         </Button>
       </CardContent>
     </Card>
@@ -138,8 +129,8 @@ export default async function CalendarPage({
   searchParams,
 }: PageProps<"/calendar">) {
   const { account } = await requireAccount();
-  const { week, error } = searchSchema.parse(await searchParams);
-  const errorMessage = error ? (ERRORS[error] ?? ERRORS.failed) : undefined;
+  const { week, google_error } = searchSchema.parse(await searchParams);
+  const errorMessage = googleErrorMessage(google_error, "calendar");
 
   let session: Awaited<ReturnType<typeof openCalendar>> = null;
   let loadError: string | null = null;
@@ -161,7 +152,7 @@ export default async function CalendarPage({
       founderHits = await foundersByEmail(events);
     }
   } catch (err) {
-    if (!(err instanceof CalendarError)) throw err;
+    if (!(err instanceof GoogleError)) throw err;
     loadError = err.message;
   }
 
@@ -180,7 +171,7 @@ export default async function CalendarPage({
   const disconnectForm = (
     <form action={disconnect}>
       <SubmitButton variant="ghost" size="sm">
-        Disconnect
+        Disconnect Google
       </SubmitButton>
     </form>
   );

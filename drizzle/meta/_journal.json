@@ -64,6 +64,20 @@
       "when": 1796639954090,
       "tag": "0008_calendar_connections",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796647141355,
+      "tag": "0009_google_connections_and_sending",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796647150799,
+      "tag": "0010_drop_calendar_connections",
+      "breakpoints": true
     }
   ]
 }

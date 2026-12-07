@@ -2,10 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAccount } from "@/lib/current-user";
-import { disconnectCalendar } from "@/lib/google-calendar";
+import { disconnectGoogle } from "@/lib/google/oauth";
 
 export async function disconnect() {
   const { account } = await requireAccount();
-  await disconnectCalendar(account.id);
+  await disconnectGoogle(account.id);
   revalidatePath("/calendar");
+  revalidatePath("/drafts", "layout");
 }
