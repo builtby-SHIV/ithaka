@@ -159,3 +159,41 @@ body {
     cursor: not-allowed;
   }
 }
+
+@keyframes sheet-in {
+  from {
+    translate: -100% 0;
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    translate: -100% 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.sheet-overlay[data-state="open"],
+.sheet-panel[data-state="open"] {
+  animation: fade-in 200ms ease-out;
+}
+
+.sheet-overlay[data-state="closed"],
+.sheet-panel[data-state="closed"] {
+  animation: fade-out 150ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-panel[data-state="open"] {
+    animation: sheet-in 350ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .sheet-panel[data-state="closed"] {
+    animation: sheet-out 200ms ease-out forwards;
+  }
+}

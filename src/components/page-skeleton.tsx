@@ -1,20 +1,15 @@
-import { AppHeader, PageShell } from "@/components/app-header";
+import { PageShell } from "@/components/app-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function LoadingShell({ children, width }: { children: React.ReactNode; width?: string }) {
   return (
-    <>
-      <AppHeader>
-        <Skeleton className="h-8 w-24 rounded-[10px]" />
-      </AppHeader>
-      <PageShell width={width}>
-        <span className="sr-only" role="status">
-          Loading
-        </span>
-        {children}
-      </PageShell>
-    </>
+    <PageShell width={width}>
+      <span className="sr-only" role="status">
+        Loading
+      </span>
+      {children}
+    </PageShell>
   );
 }
 
