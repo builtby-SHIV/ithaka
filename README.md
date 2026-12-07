@@ -48,14 +48,14 @@ Every candidate is checked with [Reacher](https://github.com/reacherhq/check-if-
 
 ## Tech stack
 
-| Area | Tools |
-| --- | --- |
-| App | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui |
-| Auth | Auth.js (NextAuth v5): Google and email/password, JWT sessions |
-| Data | Postgres 17 with pgvector (Docker), Drizzle ORM, zod |
-| Jobs | pg-boss queues run by two Node workers |
-| AI | Ollama: `qwen3.5:4b-q4_K_M` for text, `nomic-embed-text` for embeddings |
-| Email checks | Reacher (`reacherhq/backend`), DNS MX lookups, GitHub REST API |
+| Area         | Tools                                                                                                           |
+| ------------ | --------------------------------------------------------------------------------------------------------------- |
+| App          | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui                                       |
+| Auth         | Auth.js (NextAuth v5): Google and email/password, JWT sessions. Google Calendar through its REST API, read-only |
+| Data         | Postgres 17 with pgvector (Docker), Drizzle ORM, zod                                                            |
+| Jobs         | pg-boss queues run by two Node workers                                                                          |
+| AI           | Ollama: `qwen3.5:4b-q4_K_M` for text, `nomic-embed-text` for embeddings                                         |
+| Email checks | Reacher (`reacherhq/backend`), DNS MX lookups, GitHub REST API                                                  |
 
 ## Setup
 
@@ -76,22 +76,24 @@ npx auth secret
 
 `npx auth secret` writes `AUTH_SECRET` into `.env.local`. Then fill in the rest:
 
-| Variable | Notes |
-| --- | --- |
-| `DATABASE_URL` | Matches the Docker database by default. |
-| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | From your Google OAuth client. |
-| `OLLAMA_MODEL`, `OLLAMA_EMBED_MODEL` | The text and embedding models. |
-| `OLLAMA_NUM_CTX` | The model's context size. Defaults to 8192. |
-| `REACHER_URL` | Where Reacher runs. |
+| Variable                                   | Notes                                                |
+| ------------------------------------------ | ---------------------------------------------------- |
+| `DATABASE_URL`                             | Matches the Docker database by default.              |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`     | From your Google OAuth client.                       |
+| `OLLAMA_MODEL`, `OLLAMA_EMBED_MODEL`       | The text and embedding models.                       |
+| `OLLAMA_NUM_CTX`                           | The model's context size. Defaults to 8192.          |
+| `REACHER_URL`                              | Where Reacher runs.                                  |
 | `REACHER_FROM_EMAIL`, `REACHER_HELLO_NAME` | The sender identity Reacher uses for mailbox checks. |
-| `SMTP_INTERVAL_SECONDS` | Seconds between mailbox checks. Defaults to 12. |
+| `SMTP_INTERVAL_SECONDS`                    | Seconds between mailbox checks. Defaults to 12.      |
 
 For Google sign-in, open your OAuth client in Google Cloud Console and add:
 
-- **Authorized redirect URI:** `http://localhost:3000/api/auth/callback/google`
+- **Authorized redirect URIs:** `http://localhost:3000/api/auth/callback/google` and `http://localhost:3000/api/calendar/callback`
 - **Authorized JavaScript origin:** `http://localhost:3000`
 
 The app must run on port 3000 for this to match.
+
+The Calendar page reads your meetings with the same OAuth client. In the same Google Cloud project, enable the **Google Calendar API**, and add the `.../auth/calendar.readonly` scope to the OAuth consent screen. While the app is in testing mode, add your Google account as a test user. Ithaka only reads the calendar and stores the Google token encrypted.
 
 ### 2. Start the services
 
@@ -142,21 +144,21 @@ npm run worker:index
 
 ## Scripts
 
-| Script | What it does |
-| --- | --- |
-| `dev`, `build`, `start` | Run, build or serve the Next.js app |
-| `lint` | ESLint |
-| `db:up`, `db:down` | Start or stop the Postgres container. Data persists in a Docker volume. |
-| `db:generate` | Create a migration after editing `src/db/schema.ts` |
-| `db:migrate` | Apply migrations |
-| `db:studio` | Browse the database in Drizzle Studio |
-| `db:seed` | Load the startups in `src/db/seed/startups.json` |
-| `admin:create` | Create an admin account |
-| `worker` | Research, GitHub lookup and email verification worker |
-| `worker:index` | Indexing and match-reason worker (uses Ollama) |
-| `index:queue` | Re-queue indexing for every profile and startup |
-| `research:queue` | Re-queue website research for startups |
-| `verify:requeue` | Re-queue email verification |
+| Script                  | What it does                                                            |
+| ----------------------- | ----------------------------------------------------------------------- |
+| `dev`, `build`, `start` | Run, build or serve the Next.js app                                     |
+| `lint`                  | ESLint                                                                  |
+| `db:up`, `db:down`      | Start or stop the Postgres container. Data persists in a Docker volume. |
+| `db:generate`           | Create a migration after editing `src/db/schema.ts`                     |
+| `db:migrate`            | Apply migrations                                                        |
+| `db:studio`             | Browse the database in Drizzle Studio                                   |
+| `db:seed`               | Load the startups in `src/db/seed/startups.json`                        |
+| `admin:create`          | Create an admin account                                                 |
+| `worker`                | Research, GitHub lookup and email verification worker                   |
+| `worker:index`          | Indexing and match-reason worker (uses Ollama)                          |
+| `index:queue`           | Re-queue indexing for every profile and startup                         |
+| `research:queue`        | Re-queue website research for startups                                  |
+| `verify:requeue`        | Re-queue email verification                                             |
 
 ## Project layout
 

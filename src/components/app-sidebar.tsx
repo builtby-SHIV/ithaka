@@ -39,12 +39,32 @@ const NAV = [
     ),
   },
   {
+    href: "/startups",
+    label: "Startups",
+    icon: (
+      <Icon>
+        <rect x="3" y="7" width="14" height="9.5" rx="2" />
+        <path d="M7.25 7V5.25a1.5 1.5 0 0 1 1.5-1.5h2.5a1.5 1.5 0 0 1 1.5 1.5V7M3 11.25h14" />
+      </Icon>
+    ),
+  },
+  {
     href: "/drafts",
     label: "Drafts",
     icon: (
       <Icon>
         <rect x="2.75" y="4.25" width="14.5" height="11.5" rx="2" />
         <path d="M3.5 5.5l6.5 5 6.5-5" />
+      </Icon>
+    ),
+  },
+  {
+    href: "/calendar",
+    label: "Calendar",
+    icon: (
+      <Icon>
+        <rect x="3" y="4.25" width="14" height="12.5" rx="2" />
+        <path d="M3 8.25h14M7 2.75v3M13 2.75v3" />
       </Icon>
     ),
   },

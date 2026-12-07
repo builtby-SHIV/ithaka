@@ -1,4 +1,16 @@
-import { pgTable, pgEnum, text, timestamp, uuid, index, unique, primaryKey, real, vector, integer } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  pgEnum,
+  text,
+  timestamp,
+  uuid,
+  index,
+  unique,
+  primaryKey,
+  real,
+  vector,
+  integer,
+} from "drizzle-orm/pg-core";
 
 export const EMBEDDING_DIMENSIONS = 768;
 
@@ -8,7 +20,9 @@ export const accounts = pgTable("accounts", {
   name: text("name"),
   passwordHash: text("password_hash"),
   googleId: text("google_id").unique(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export const users = pgTable("users", {
@@ -23,8 +37,12 @@ export const users = pgTable("users", {
   education: text("education").notNull(),
   indexedAt: timestamp("indexed_at", { withTimezone: true }),
   matchedAt: timestamp("matched_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export const experiences = pgTable(
@@ -61,7 +79,9 @@ export const admins = pgTable("admins", {
   id: uuid("id").primaryKey().defaultRandom(),
   username: text("username").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export const startups = pgTable("startups", {
@@ -75,7 +95,9 @@ export const startups = pgTable("startups", {
   embedding: vector("embedding", { dimensions: EMBEDDING_DIMENSIONS }),
   embeddingModel: text("embedding_model"),
   indexedAt: timestamp("indexed_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export const founders = pgTable(
@@ -89,10 +111,19 @@ export const founders = pgTable(
     githubLogin: text("github_login"),
     githubCheckedAt: timestamp("github_checked_at", { withTimezone: true }),
   },
-  (t) => [unique("founders_startup_name_unique").on(t.startupId, t.name), index("founders_startup_idx").on(t.startupId)],
+  (t) => [
+    unique("founders_startup_name_unique").on(t.startupId, t.name),
+    index("founders_startup_idx").on(t.startupId),
+  ],
 );
 
-export const emailLabel = pgEnum("email_label", ["valid", "invalid", "retry", "blocked", "unknown"]);
+export const emailLabel = pgEnum("email_label", [
+  "valid",
+  "invalid",
+  "retry",
+  "blocked",
+  "unknown",
+]);
 export const emailSource = pgEnum("email_source", ["guess", "github"]);
 
 export const founderEmails = pgTable(
@@ -113,7 +144,11 @@ export const founderEmails = pgTable(
 );
 
 export const tagKind = pgEnum("tag_kind", ["tech", "domain", "work"]);
-export const chunkKind = pgEnum("chunk_kind", ["profile", "experience", "project"]);
+export const chunkKind = pgEnum("chunk_kind", [
+  "profile",
+  "experience",
+  "project",
+]);
 
 export const candidateTags = pgTable(
   "candidate_tags",
@@ -138,7 +173,10 @@ export const startupTags = pgTable(
     kind: tagKind("kind").notNull(),
     weight: real("weight").notNull(),
   },
-  (t) => [primaryKey({ columns: [t.startupId, t.tag] }), index("startup_tags_tag_idx").on(t.tag)],
+  (t) => [
+    primaryKey({ columns: [t.startupId, t.tag] }),
+    index("startup_tags_tag_idx").on(t.tag),
+  ],
 );
 
 export const profileChunks = pgTable(
@@ -150,7 +188,9 @@ export const profileChunks = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     kind: chunkKind("kind").notNull(),
     text: text("text").notNull(),
-    embedding: vector("embedding", { dimensions: EMBEDDING_DIMENSIONS }).notNull(),
+    embedding: vector("embedding", {
+      dimensions: EMBEDDING_DIMENSIONS,
+    }).notNull(),
     model: text("model").notNull(),
   },
   (t) => [index("profile_chunks_user_idx").on(t.userId)],
@@ -179,12 +219,23 @@ export const matches = pgTable(
     closestLabel: text("closest_label"),
     reason: text("reason"),
     reasonKey: text("reason_key"),
-    computedAt: timestamp("computed_at", { withTimezone: true }).notNull().defaultNow(),
+    computedAt: timestamp("computed_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.userId, t.startupId] }), index("matches_user_rank_idx").on(t.userId, t.rank)],
+  (t) => [
+    primaryKey({ columns: [t.userId, t.startupId] }),
+    index("matches_user_rank_idx").on(t.userId, t.rank),
+  ],
 );
 
-export const draftGoal = pgEnum("draft_goal", ["join_startup", "role", "referral", "freelance", "follow_up"]);
+export const draftGoal = pgEnum("draft_goal", [
+  "join_startup",
+  "role",
+  "referral",
+  "freelance",
+  "follow_up",
+]);
 
 export const emailDrafts = pgTable(
   "email_drafts",
@@ -206,15 +257,24 @@ export const emailDrafts = pgTable(
     instruction: text("instruction"),
     model: text("model").notNull(),
     version: integer("version").notNull().default(1),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
-  (t) => [index("email_drafts_user_idx").on(t.userId), index("email_drafts_founder_idx").on(t.founderId)],
+  (t) => [
+    index("email_drafts_user_idx").on(t.userId),
+    index("email_drafts_founder_idx").on(t.founderId),
+  ],
 );
 
 export const smtpBudget = pgTable("smtp_budget", {
   sender: text("sender").primaryKey(),
-  nextSlot: timestamp("next_slot", { withTimezone: true }).notNull().defaultNow(),
+  nextSlot: timestamp("next_slot", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 export type Account = typeof accounts.$inferSelect;
@@ -224,6 +284,17 @@ export type Project = typeof projects.$inferSelect;
 export type Admin = typeof admins.$inferSelect;
 export type Startup = typeof startups.$inferSelect;
 export type Founder = typeof founders.$inferSelect;
+export const calendarConnections = pgTable("calendar_connections", {
+  accountId: uuid("account_id")
+    .primaryKey()
+    .references(() => accounts.id, { onDelete: "cascade" }),
+  googleEmail: text("google_email"),
+  refreshToken: text("refresh_token").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
 export type FounderEmail = typeof founderEmails.$inferSelect;
 export type EmailLabel = (typeof emailLabel.enumValues)[number];
 export type EmailDraft = typeof emailDrafts.$inferSelect;
