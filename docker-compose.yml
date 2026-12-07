@@ -1,6 +1,7 @@
 services:
   db:
-    image: postgres:17-alpine
+    build: ./docker/db
+    image: ithaka-db:pg17-pgvector
     container_name: ithaka-db
     restart: unless-stopped
     environment:

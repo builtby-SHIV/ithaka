@@ -29,6 +29,34 @@
       "when": 1796580180288,
       "tag": "0003_startup_websites_smtp_budget",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796591684439,
+      "tag": "0004_github_lookup",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796624209514,
+      "tag": "0005_matching_tags_embeddings",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796625286759,
+      "tag": "0006_email_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796628846530,
+      "tag": "0007_match_reasons",
+      "breakpoints": true
     }
   ]
 }
