@@ -2,7 +2,7 @@
 
 **Before you email a founder, open Ithaka.**
 
-Ithaka is a cold-email assistant for people looking for work at startups. You upload your resume. Ithaka ranks startups by how close their work is to what you've built, finds the founder's real email address, and writes a first draft from facts on your resume and their website. You edit it and send it yourself. Ithaka never sends anything.
+Ithaka is a cold-email assistant for people looking for work at startups. You upload your resume. Ithaka ranks startups by how close their work is to what you've built, finds the founder's real email address, and writes a first draft from facts on your resume and their website. You edit it, then send it from your own Gmail with one confirmed click, or copy it and send it yourself. Nothing goes out without your confirmation.
 
 Everything runs on your own machine with open-source models. No paid APIs or API keys are needed.
 
@@ -114,18 +114,25 @@ Every candidate is checked with [Reacher](https://github.com/reacherhq/check-if-
 - Pick a founder and a goal: a specific role, an open application, and so on. You can add a note.
 - Ithaka writes a draft from proven cold-email structures, using only facts from your profile and the startup's website.
 - You can edit and save it, copy it, or regenerate it with a note on what to change.
-- Any `[placeholder]` left in the draft is flagged before you send.
+- Any `[placeholder]` left in the draft is flagged, and blocks sending until you fill it in.
+
+### 5. Sending it
+
+- Connect Gmail once from any draft. Ithaka asks Google only for permission to send, not to read your mail.
+- Press **Send email**. A confirmation shows who it's from, who it's to, the subject and the full text. Nothing goes out until you press **Send now**.
+- It is sent from your own Gmail, so it appears in your Sent folder and replies come straight to you.
+- A sent draft is locked and marked **Sent**, and it can never be sent twice. Ithaka only sends to a founder address that passed verification.
 
 ## Tech stack
 
-| Area         | Tools                                                                                                           |
-| ------------ | --------------------------------------------------------------------------------------------------------------- |
-| App          | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui                                       |
-| Auth         | Auth.js (NextAuth v5): Google and email/password, JWT sessions. Google Calendar through its REST API, read-only |
-| Data         | Postgres 17 with pgvector (Docker), Drizzle ORM, zod                                                            |
-| Jobs         | pg-boss queues run by two Node workers                                                                          |
-| AI           | Ollama: `qwen3.5:4b-q4_K_M` for text, `nomic-embed-text` for embeddings                                         |
-| Email checks | Reacher (`reacherhq/backend`), DNS MX lookups, GitHub REST API                                                  |
+| Area         | Tools                                                                                                                                     |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| App          | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui                                                                 |
+| Auth         | Auth.js (NextAuth v5): Google and email/password, JWT sessions. Google Calendar (read-only) and Gmail (send-only) through their REST APIs |
+| Data         | Postgres 17 with pgvector (Docker), Drizzle ORM, zod                                                                                      |
+| Jobs         | pg-boss queues run by two Node workers                                                                                                    |
+| AI           | Ollama: `qwen3.5:4b-q4_K_M` for text, `nomic-embed-text` for embeddings                                                                   |
+| Email checks | Reacher (`reacherhq/backend`), DNS MX lookups, GitHub REST API                                                                            |
 
 ## Setup
 
@@ -158,12 +165,18 @@ npx auth secret
 
 For Google sign-in, open your OAuth client in Google Cloud Console and add:
 
-- **Authorized redirect URIs:** `http://localhost:3000/api/auth/callback/google` and `http://localhost:3000/api/calendar/callback`
+- **Authorized redirect URIs:** `http://localhost:3000/api/auth/callback/google` and `http://localhost:3000/api/google/callback`
 - **Authorized JavaScript origin:** `http://localhost:3000`
 
 The app must run on port 3000 for this to match.
 
-The Calendar page reads your meetings with the same OAuth client. In the same Google Cloud project, enable the **Google Calendar API**, and add the `.../auth/calendar.readonly` scope to the OAuth consent screen. While the app is in testing mode, add your Google account as a test user. Ithaka only reads the calendar and stores the Google token encrypted.
+Calendar and sending use the same OAuth client. In the same Google Cloud project:
+
+- Enable the **Google Calendar API** and the **Gmail API**.
+- Add the `.../auth/calendar.readonly` and `.../auth/gmail.send` scopes to the OAuth consent screen.
+- While the app is in testing mode, add each user's Google account as a test user.
+
+Each permission is asked for only when it's first needed: Calendar on the Calendar page, sending on a draft. Ithaka can read your calendar and send mail, but never read your inbox. The Google token is stored encrypted, and Disconnect revokes it.
 
 ### 2. Start the services
 
@@ -251,4 +264,4 @@ docker/db/              Postgres and pgvector image
 
 ## Privacy
 
-Your resume is parsed and analysed by models running on your own machine. It is never sent to an outside AI service. Mailbox checks don't send any email, and Ithaka never sends email on your behalf.
+Your resume is parsed and analysed by models running on your own machine. It is never sent to an outside AI service. Mailbox checks don't send any email. Ithaka sends an email only when you confirm it, from your own Gmail.
