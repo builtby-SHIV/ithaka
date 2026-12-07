@@ -1,9 +1,15 @@
 import { eq } from "drizzle-orm";
 import type { PgBoss } from "pg-boss";
 import { z } from "zod";
-import { startups } from "../db/schema";
+import { founders, startups } from "../db/schema";
 import { chatJson } from "../lib/ollama";
-import { INDEX_STARTUP, type IndexStartupJob } from "../lib/queue/boss";
+import {
+  INDEX_STARTUP,
+  VERIFY_FOUNDER,
+  type IndexStartupJob,
+  type VerifyFounderJob,
+} from "../lib/queue/boss";
+import { isAiStartup } from "./candidates";
 import type { WorkerDb } from "./db";
 
 const FETCH_TIMEOUT_MS = 15_000;
@@ -36,7 +42,10 @@ function decode(text: string): string {
 }
 
 function meta(html: string, name: string): string | null {
-  const re = new RegExp(`<meta[^>]+(?:name|property)=["']${name}["'][^>]*>`, "i");
+  const re = new RegExp(
+    `<meta[^>]+(?:name|property)=["']${name}["'][^>]*>`,
+    "i",
+  );
   const tag = html.match(re)?.[0];
   return tag?.match(/content=(["'])([\s\S]*?)\1/i)?.[2] ?? null;
 }
@@ -67,11 +76,15 @@ export function pageText(html: string): string {
 async function fetchHtml(url: string): Promise<string | null> {
   try {
     const res = await fetch(url, {
-      headers: { "User-Agent": USER_AGENT, Accept: "text/html,application/xhtml+xml" },
+      headers: {
+        "User-Agent": USER_AGENT,
+        Accept: "text/html,application/xhtml+xml",
+      },
       redirect: "follow",
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
-    if (!res.ok || !(res.headers.get("content-type") ?? "").includes("html")) return null;
+    if (!res.ok || !(res.headers.get("content-type") ?? "").includes("html"))
+      return null;
     const html = await res.text();
     return html.slice(0, MAX_HTML_BYTES);
   } catch {
@@ -81,18 +94,24 @@ async function fetchHtml(url: string): Promise<string | null> {
 
 async function fetchReadme(github: string): Promise<string | null> {
   const [owner, repo] = github.split("/");
-  const url = repo ? `https://api.github.com/repos/${owner}/${repo}/readme` : `https://api.github.com/orgs/${owner}`;
+  const url = repo
+    ? `https://api.github.com/repos/${owner}/${repo}/readme`
+    : `https://api.github.com/orgs/${owner}`;
   try {
     const res = await fetch(url, {
       headers: {
-        Accept: repo ? "application/vnd.github.raw" : "application/vnd.github+json",
+        Accept: repo
+          ? "application/vnd.github.raw"
+          : "application/vnd.github+json",
         "User-Agent": "ithaka-research",
       },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
     if (!res.ok) return null;
     if (!repo) {
-      const org = z.object({ description: z.string().nullable() }).safeParse(await res.json());
+      const org = z
+        .object({ description: z.string().nullable() })
+        .safeParse(await res.json());
       return org.success ? org.data.description : null;
     }
     const text = (await res.text())
@@ -106,7 +125,10 @@ async function fetchReadme(github: string): Promise<string | null> {
   }
 }
 
-export async function gatherSources(website: string | null, github: string | null): Promise<string[]> {
+export async function gatherSources(
+  website: string | null,
+  github: string | null,
+): Promise<string[]> {
   const sources: string[] = [];
   if (website) {
     const home = await fetchHtml(website);
@@ -130,14 +152,26 @@ export async function gatherSources(website: string | null, github: string | nul
   return sources;
 }
 
-export async function researchStartup(db: WorkerDb, boss: PgBoss, startupId: string): Promise<string> {
-  const [startup] = await db.select().from(startups).where(eq(startups.id, startupId)).limit(1);
+export async function researchStartup(
+  db: WorkerDb,
+  boss: PgBoss,
+  startupId: string,
+): Promise<string> {
+  const [startup] = await db
+    .select()
+    .from(startups)
+    .where(eq(startups.id, startupId))
+    .limit(1);
   if (!startup) return "startup no longer exists";
 
   const sources = await gatherSources(startup.website, startup.github);
   if (sources.length === 0) return "no website text could be fetched";
 
-  const profile = await chatJson(profileOutput, SYSTEM, `Startup: ${startup.name}\n\n${sources.join("\n\n")}`);
+  const profile = await chatJson(
+    profileOutput,
+    SYSTEM,
+    `Startup: ${startup.name}\n\n${sources.join("\n\n")}`,
+  );
   const tags = [...new Set(profile.tags.map((t) => t.toLowerCase()))];
   await db
     .update(startups)
@@ -147,6 +181,28 @@ export async function researchStartup(db: WorkerDb, boss: PgBoss, startupId: str
     })
     .where(eq(startups.id, startupId));
 
-  await boss.send(INDEX_STARTUP, { startupId } satisfies IndexStartupJob, { singletonKey: startupId });
-  return `${profile.description ? "described" : "no description"}, ${tags.length} tags from ${sources.length} sources`;
+  await boss.send(INDEX_STARTUP, { startupId } satisfies IndexStartupJob, {
+    singletonKey: startupId,
+  });
+
+  const becameAi =
+    tags.length > 0 &&
+    !isAiStartup(startup.name, startup.tags) &&
+    isAiStartup(startup.name, tags);
+  if (becameAi && !startup.emailDomain) {
+    const team = await db
+      .select({ id: founders.id })
+      .from(founders)
+      .where(eq(founders.startupId, startupId));
+    if (team.length) {
+      await boss.insert(
+        VERIFY_FOUNDER,
+        team.map((f) => ({
+          data: { founderId: f.id } satisfies VerifyFounderJob,
+          singletonKey: f.id,
+        })),
+      );
+    }
+  }
+  return `${profile.description ? "described" : "no description"}, ${tags.length} tags from ${sources.length} sources${becameAi ? ", re-queued founders for .ai domains" : ""}`;
 }
