@@ -265,3 +265,18 @@ docker/db/              Postgres and pgvector image
 ## Privacy
 
 Your resume is parsed and analysed by models running on your own machine. It is never sent to an outside AI service. Mailbox checks don't send any email. Ithaka sends an email only when you confirm it, from your own Gmail.
+
+## License
+
+Ithaka's own code is released under the [MIT License](LICENSE).
+
+Some of what it uses comes under other licenses:
+
+| Component | License | What it means here |
+| --- | --- | --- |
+| [docmarrow](https://www.npmjs.com/package/docmarrow), the resume PDF parser | AGPL-3.0-or-later | It runs inside the app, so anyone who hosts Ithaka for other people must offer them the full source, changes included. |
+| [Reacher](https://github.com/reacherhq/check-if-email-exists) (`reacherhq/backend`) | AGPL-3.0, or a paid commercial license | It runs as a separate service. Read its terms before using it in a commercial product. |
+| [sharp](https://github.com/lovell/sharp)'s libvips binaries | LGPL-3.0-or-later | Loaded as a shared library by Next.js image handling; no action needed. |
+| [Ollama](https://github.com/ollama/ollama) | MIT | Runs as a separate service. |
+| Qwen 3.5 and `nomic-embed-text` | Apache-2.0 | Downloaded by Ollama, never bundled. Check each model card before redistributing a model. |
+| PostgreSQL and [pgvector](https://github.com/pgvector/pgvector) | PostgreSQL License | Runs as a separate service. |
