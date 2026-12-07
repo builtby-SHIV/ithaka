@@ -21,6 +21,22 @@ const projectsOut = z.object({
   projects: z.array(z.object({ name: z.string(), techStack: z.string(), description: z.string() })),
 });
 
+const fingerprint = (value: string | undefined) => (value ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+
+function dropCopiedProjects<E extends { company: string; role: string; description: string }>(
+  experiences: E[],
+  projects: { name: string; description: string }[],
+): E[] {
+  const names = new Set(projects.map((p) => fingerprint(p.name)).filter(Boolean));
+  const bodies = projects.map((p) => fingerprint(p.description)).filter((b) => b.length >= 40);
+  return experiences.filter((e) => {
+    const body = fingerprint(e.description);
+    const copiedBody = body.length >= 40 && bodies.some((b) => b.includes(body.slice(0, 120)) || body.includes(b.slice(0, 120)));
+    const namedLikeProject = names.has(fingerprint(e.company)) && !e.role.trim();
+    return !copiedBody && !namedLikeProject;
+  });
+}
+
 const join = (...parts: (string | undefined)[]) => parts.filter(Boolean).join("\n\n");
 
 export async function parseResume(bytes: Uint8Array, fallback: { name: string | null; email: string }) {
@@ -38,7 +54,8 @@ export async function parseResume(bytes: Uint8Array, fallback: { name: string | 
 - name: full name
 - email
 - role: their current job title or headline (if there is no headline, the title of their most recent job)
-- city and country they are based in
+- city: the city they are based in
+- country: the country they are based in. This must be a country name, never a state or region. If only a city or state is written, give the country it is in (for example "Gurugram, Haryana" means India)
 - education: their highest or most recent degree with institution, on one line (e.g. "B.Tech Computer Science, Example University")`,
       found ? join(header, s.summary, s.education, s.experience) : whole,
     ),
@@ -46,7 +63,9 @@ export async function parseResume(bytes: Uint8Array, fallback: { name: string | 
       ? { experiences: [] }
       : extract(
           experiencesOut,
-          `List every job / internship in the WORK EXPERIENCE section, most recent first. For each: company, role (job title), description (the bullet points under it).`,
+          `List every job, internship, freelance or volunteer role in the WORK EXPERIENCE section, most recent first. For each: company (the employer or organisation), role (job title), description (the bullet points under it).
+Personal projects, side projects, hackathon or college projects are NOT work experience: never list them here, even if they have bullet points.
+If the resume has no work experience section or no jobs, return an empty list.`,
           found ? s.experience! : whole,
         ),
     found && !s.projects
@@ -64,7 +83,7 @@ export async function parseResume(bytes: Uint8Array, fallback: { name: string | 
       name: user.name || fallback.name || "",
       email: user.email || fallback.email,
     },
-    experiences: exps.experiences,
+    experiences: dropCopiedProjects(exps.experiences, projs.projects),
     projects: projs.projects,
   };
   return { hasText: true as const, draft };

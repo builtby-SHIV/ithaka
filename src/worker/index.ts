@@ -2,7 +2,7 @@ import { config } from "dotenv";
 import { env } from "../env";
 import { startBoss, ENRICH_STARTUP, VERIFY_FOUNDER, type EnrichStartupJob, type VerifyFounderJob } from "../lib/queue/boss";
 import { createWorkerDb } from "./db";
-import { enrichStartup, webSearchNotConfigured } from "./enrich";
+import { enrichStartup } from "./enrich";
 import { verifyFounder } from "./verify";
 
 config({ path: ".env.local" });
@@ -13,7 +13,7 @@ async function main() {
   const boss = await startBoss();
 
   await boss.work<EnrichStartupJob>(ENRICH_STARTUP, { localConcurrency: 2 }, async ([job]) => {
-    const outcome = await enrichStartup(db, boss, webSearchNotConfigured, job.data.startupId);
+    const outcome = await enrichStartup(db, boss, job.data.startupId);
     console.log(`[enrich] ${job.data.startupId}: ${outcome}`);
   });
 

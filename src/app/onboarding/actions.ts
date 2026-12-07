@@ -6,6 +6,8 @@ import { db } from "@/db";
 import { experiences, projects, users } from "@/db/schema";
 import { getCurrentAccount } from "@/lib/current-user";
 import { profileSchema } from "@/lib/profile";
+import { getBoss } from "@/lib/queue/server";
+import { INDEX_CANDIDATE, type IndexCandidateJob } from "@/lib/queue/boss";
 
 export async function saveProfile(input: unknown): Promise<{ error: string } | undefined> {
   const current = await getCurrentAccount();
@@ -28,12 +30,19 @@ export async function saveProfile(input: unknown): Promise<{ error: string } | u
     await tx
       .insert(users)
       .values({ id: userId, ...user })
-      .onConflictDoUpdate({ target: users.id, set: { ...user, updatedAt: new Date() } });
+      .onConflictDoUpdate({ target: users.id, set: { ...user, indexedAt: null, updatedAt: new Date() } });
     await tx.delete(experiences).where(eq(experiences.userId, userId));
     await tx.delete(projects).where(eq(projects.userId, userId));
     if (expRows.length) await tx.insert(experiences).values(expRows);
     if (projRows.length) await tx.insert(projects).values(projRows);
   });
+
+  try {
+    const boss = await getBoss();
+    await boss.send(INDEX_CANDIDATE, { userId } satisfies IndexCandidateJob, { singletonKey: userId });
+  } catch (e) {
+    console.error("Could not queue profile indexing:", e);
+  }
 
   redirect("/dashboard");
 }

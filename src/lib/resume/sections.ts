@@ -1,21 +1,57 @@
 import { parseDocument, type Block } from "docmarrow";
 
 export type SectionKey =
-  | "projects"
-  | "leadership"
-  | "experience"
-  | "education"
-  | "skills"
-  | "summary"
-  | "certifications"
-  | "achievements";
+  "projects" | "leadership" | "experience" | "education" | "skills" | "summary" | "certifications" | "achievements";
 
 const SECTION_KEYWORDS: [SectionKey, string[]][] = [
   ["projects", ["project", "projects", "portfolio"]],
-  ["leadership", ["leadership", "volunteer", "volunteering", "extracurricular", "extra curricular", "responsibility", "responsibilities", "activities"]],
-  ["experience", ["experience", "experiences", "work", "employment", "internship", "internships", "career", "work history", "professional background"]],
-  ["education", ["education", "academic", "academics", "qualification", "qualifications", "degree", "degrees", "schooling", "coursework"]],
-  ["skills", ["skills", "skill", "tools", "tool", "technologies", "technology", "tech stack", "stack", "competencies", "expertise", "proficiencies"]],
+  [
+    "leadership",
+    [
+      "leadership",
+      "volunteer",
+      "volunteering",
+      "extracurricular",
+      "extra curricular",
+      "responsibility",
+      "responsibilities",
+      "activities",
+    ],
+  ],
+  [
+    "experience",
+    [
+      "experience",
+      "experiences",
+      "work",
+      "employment",
+      "internship",
+      "internships",
+      "career",
+      "work history",
+      "professional background",
+    ],
+  ],
+  [
+    "education",
+    ["education", "academic", "academics", "qualification", "qualifications", "degree", "degrees", "schooling", "coursework"],
+  ],
+  [
+    "skills",
+    [
+      "skills",
+      "skill",
+      "tools",
+      "tool",
+      "technologies",
+      "technology",
+      "tech stack",
+      "stack",
+      "competencies",
+      "expertise",
+      "proficiencies",
+    ],
+  ],
   ["summary", ["summary", "profile", "about", "about me", "objective", "overview"]],
   ["certifications", ["certification", "certifications", "certificates", "certificate", "licenses", "courses"]],
   ["achievements", ["achievements", "achievement", "awards", "award", "honors", "honours", "accomplishments"]],
@@ -27,7 +63,7 @@ const MATCHERS = SECTION_KEYWORDS.map(([key, words]) => {
 });
 
 const MAX_HEADING_CHARS = 50;
-const MAX_HEADING_WORDS = 5; 
+const MAX_HEADING_WORDS = 5;
 
 export function matchSection(heading: string): SectionKey | null {
   const text = heading.replace(/[^\p{L}\p{N}&\s]/gu, " ").trim();
@@ -69,8 +105,7 @@ export async function extractSections(bytes: Uint8Array): Promise<ResumeSections
   for (const block of doc.blocks) {
     const text = block.type === "heading" || block.type === "paragraph" ? block.text : null;
     const isHeadingBlock = block.type === "heading";
-    const isShortParagraph =
-      block.type === "paragraph" && text !== null && text.split(/\s+/).length <= MAX_HEADING_WORDS;
+    const isShortParagraph = block.type === "paragraph" && text !== null && text.split(/\s+/).length <= MAX_HEADING_WORDS;
 
     const key = text && (isHeadingBlock || isShortParagraph) ? matchSection(text) : null;
     if (key) {

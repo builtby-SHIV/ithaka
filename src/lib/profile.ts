@@ -12,12 +12,8 @@ export const profileSchema = z.object({
     country: required("Country"),
     education: required("Education"),
   }),
-  experiences: z
-    .array(z.object({ company: optional(), role: optional(), description: optional(5000) }))
-    .max(50),
-  projects: z
-    .array(z.object({ name: optional(), techStack: optional(), description: optional(5000) }))
-    .max(50),
+  experiences: z.array(z.object({ company: optional(), role: optional(), description: optional(5000) })).max(50),
+  projects: z.array(z.object({ name: optional(), techStack: optional(), description: optional(5000) })).max(50),
 });
 
 export type ProfileDraft = z.infer<typeof profileSchema>;
