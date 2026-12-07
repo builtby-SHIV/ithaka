@@ -18,7 +18,10 @@ async function main() {
       select f.id from founders f
       where not exists (select 1 from founder_emails e where e.founder_id = f.id and e.label = 'valid')
     `);
-    const ids = z.array(row).parse(rows).map((r) => r.id);
+    const ids = z
+      .array(row)
+      .parse(rows)
+      .map((r) => r.id);
     const queued = ids.length
       ? await boss.insert(
           VERIFY_FOUNDER,

@@ -4,18 +4,18 @@ import { fromDrizzle, type PgBoss } from "pg-boss";
 import * as schema from "../schema";
 import { ENRICH_STARTUP, VERIFY_FOUNDER, type EnrichStartupJob, type VerifyFounderJob } from "../../lib/queue/boss";
 
-export type SeedStartup = { name: string; founders: string[]; website?: string };
+export type SeedStartup = { name: string; founders: string[]; website?: string; github?: string };
 
 export type SeedResult = {
   startups: number;
   startupsAdded: number;
-  websitesAdded: number;
+  startupsUpdated: number;
   founders: number;
   foundersAdded: number;
   jobsQueued: number;
 };
 
-const EMPTY: SeedResult = { startups: 0, startupsAdded: 0, websitesAdded: 0, founders: 0, foundersAdded: 0, jobsQueued: 0 };
+const EMPTY: SeedResult = { startups: 0, startupsAdded: 0, startupsUpdated: 0, founders: 0, foundersAdded: 0, jobsQueued: 0 };
 
 export async function seedStartups(
   db: PostgresJsDatabase<typeof schema>,
@@ -28,18 +28,26 @@ export async function seedStartups(
   return db.transaction(async (tx) => {
     const changed = await tx
       .insert(startups)
-      .values(rows.map((s) => ({ name: s.name, website: s.website ?? null })))
+      .values(rows.map((s) => ({ name: s.name, website: s.website ?? null, github: s.github ?? null })))
       .onConflictDoUpdate({
         target: startups.name,
-        set: { website: sql`excluded.website` },
-        setWhere: sql`${startups.website} is null and excluded.website is not null`,
+        set: {
+          website: sql`coalesce(${startups.website}, excluded.website)`,
+          github: sql`coalesce(${startups.github}, excluded.github)`,
+        },
+        setWhere: sql`(${startups.website} is null and excluded.website is not null) or (${startups.github} is null and excluded.github is not null)`,
       })
       .returning({ id: startups.id, inserted: sql<boolean>`xmax = 0` });
 
     const saved = await tx
       .select({ id: startups.id, name: startups.name })
       .from(startups)
-      .where(inArray(startups.name, rows.map((s) => s.name)));
+      .where(
+        inArray(
+          startups.name,
+          rows.map((s) => s.name),
+        ),
+      );
     const idByName = new Map(saved.map((s) => [s.name, s.id]));
 
     const founderRows = rows.flatMap((s) => s.founders.map((name) => ({ name, startupId: idByName.get(s.name)! })));
@@ -71,7 +79,7 @@ export async function seedStartups(
     return {
       startups: rows.length,
       startupsAdded: inserted,
-      websitesAdded: changed.length - inserted,
+      startupsUpdated: changed.length - inserted,
       founders: founderRows.length,
       foundersAdded: foundersAdded.length,
       jobsQueued,

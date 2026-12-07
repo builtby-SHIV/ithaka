@@ -1,7 +1,7 @@
 import { Resolver } from "node:dns/promises";
 import { domainFromWebsite } from "../lib/domain";
 
-function tokens(value: string): string[] {
+export function tokens(value: string): string[] {
   return value
     .normalize("NFKD")
     .replace(/\p{M}/gu, "")
