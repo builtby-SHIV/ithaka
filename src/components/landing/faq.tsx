@@ -9,7 +9,7 @@ const QUESTIONS = [
   },
   {
     q: "Does Ithaka send emails for me?",
-    a: "No. You copy the draft and send it from your own email account. Nothing goes out unless you send it, and replies come straight to you.",
+    a: "Only when you ask it to. Connect Gmail and press Send on a draft you've read and edited. Ithaka shows who it's from and to, and sends only after you confirm. It goes out from your own Gmail, so replies come straight to you. You can also copy the draft and send it yourself.",
   },
   {
     q: "Will the draft make things up?",
@@ -32,17 +32,31 @@ function PlusIcon() {
       className="size-4 shrink-0 text-ink-faint transition-transform duration-200 ease-out group-open:rotate-45"
       aria-hidden="true"
     >
-      <path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path
+        d="M8 3v10M3 8h10"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
 
 export function Faq() {
   return (
-    <section aria-labelledby="faq" className="grid gap-10 md:grid-cols-[1fr_1.6fr]">
+    <section
+      aria-labelledby="faq"
+      className="grid gap-10 md:grid-cols-[1fr_1.6fr]"
+    >
       <div className="flex flex-col gap-2">
-        <p className="text-[0.8125rem] font-medium tracking-[0.05em] text-ink-faint uppercase">FAQ</p>
-        <h2 id="faq" className="text-[clamp(1.6rem,3vw,2.1rem)] leading-[1.15] font-normal tracking-[-0.015em] text-balance">
+        <p className="text-[0.8125rem] font-medium tracking-[0.05em] text-ink-faint uppercase">
+          FAQ
+        </p>
+        <h2
+          id="faq"
+          className="text-[clamp(1.6rem,3vw,2.1rem)] leading-[1.15] font-normal tracking-[-0.015em] text-balance"
+        >
           Questions, answered.
         </h2>
       </div>
@@ -53,7 +67,9 @@ export function Faq() {
               {q}
               <PlusIcon />
             </summary>
-            <p className="max-w-[60ch] pb-5 text-[0.9375rem] leading-[1.65] text-ink-muted">{a}</p>
+            <p className="max-w-[60ch] pb-5 text-[0.9375rem] leading-[1.65] text-ink-muted">
+              {a}
+            </p>
           </details>
         ))}
       </div>

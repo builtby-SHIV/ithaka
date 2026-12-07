@@ -10,7 +10,10 @@ import { emailDrafts, founders, startups } from "@/db/schema";
 import { requireAccount } from "@/lib/current-user";
 import { GOAL_LABELS } from "@/lib/drafting/templates";
 
-const updated = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" });
+const updated = new Intl.DateTimeFormat("en", {
+  month: "short",
+  day: "numeric",
+});
 
 export default async function DraftsPage() {
   const { account, profile } = await requireAccount();
@@ -23,6 +26,7 @@ export default async function DraftsPage() {
       body: emailDrafts.body,
       goal: emailDrafts.goal,
       version: emailDrafts.version,
+      sentAt: emailDrafts.sentAt,
       updatedAt: emailDrafts.updatedAt,
       startup: startups.name,
       founder: founders.name,
@@ -37,13 +41,18 @@ export default async function DraftsPage() {
     <PageShell>
       <PageTitle
         title="Drafts"
-        description={drafts.length ? `${drafts.length} ${drafts.length === 1 ? "email" : "emails"} written for you` : undefined}
+        description={
+          drafts.length
+            ? `${drafts.length} ${drafts.length === 1 ? "email" : "emails"} written for you`
+            : undefined
+        }
       />
       {drafts.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-start gap-3">
             <p className="text-[0.9375rem] text-ink-muted">
-              No drafts yet. Open a match and choose Draft email to write your first one.
+              No drafts yet. Open a match and choose Draft email to write your
+              first one.
             </p>
             <Button asChild size="sm">
               <Link href="/dashboard">See your matches</Link>
@@ -64,13 +73,20 @@ export default async function DraftsPage() {
                       <span className="font-medium text-ink">{d.startup}</span>
                       <span aria-hidden="true">·</span>
                       <span>{d.founder}</span>
-                      <span className="ms-auto text-ink-faint tabular-nums">{updated.format(d.updatedAt)}</span>
+                      <span className="ms-auto text-ink-faint tabular-nums">
+                        {updated.format(d.updatedAt)}
+                      </span>
                     </div>
-                    <p className="text-[1rem] font-medium text-pretty text-ink">{d.subject}</p>
-                    <p className="line-clamp-2 text-[0.875rem] leading-relaxed text-ink-muted">{d.body}</p>
+                    <p className="text-[1rem] font-medium text-pretty text-ink">
+                      {d.subject}
+                    </p>
+                    <p className="line-clamp-2 text-[0.875rem] leading-relaxed text-ink-muted">
+                      {d.body}
+                    </p>
                     <div className="flex flex-wrap gap-1.5">
                       <Badge variant="accent">{GOAL_LABELS[d.goal]}</Badge>
                       {d.version > 1 && <Badge>Version {d.version}</Badge>}
+                      {d.sentAt && <Badge variant="positive">Sent</Badge>}
                     </div>
                   </CardContent>
                 </Card>
