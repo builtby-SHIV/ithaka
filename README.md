@@ -6,6 +6,76 @@ Ithaka is a cold-email assistant for people looking for work at startups. You up
 
 Everything runs on your own machine with open-source models. No paid APIs or API keys are needed.
 
+## A look around
+
+<p align="center">
+  <img src="docs/screenshots/landing-hero.webp" alt="Ithaka landing page: a dusk island scene with the headline 'Ithaka finds the startups you fit, and the founder to email' and a live activity feed" width="100%">
+</p>
+
+The landing page is built like a small film. The hero is an illustrated island at dusk with a slow parallax as you scroll, and the activity feed on the right plays out a real run: a match, a verified address, a ready draft. A Pause button stops it, and everything holds still for people who turn on reduced motion.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/landing-how.webp" alt="How it works: three cards that animate a ranked match list, an email check crossing out wrong guesses, and a draft typing itself"></td>
+    <td width="50%"><img src="docs/screenshots/landing-compare.webp" alt="A side-by-side of a typical cold email and an Ithaka draft, with each personal detail highlighted and labelled"></td>
+  </tr>
+  <tr>
+    <td><b>How it works.</b> Each card is a live preview: matches rank in, wrong email guesses get crossed out, and a draft types itself. Each has a Replay button.</td>
+    <td><b>Template vs. Ithaka.</b> A toggle compares a generic cold email with an Ithaka draft and labels where every personal detail came from.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/landing-cta.webp" alt="Call-to-action banner with a daytime island scene and the line 'Before you email a founder, open Ithaka.'"></td>
+    <td width="50%"><img src="docs/screenshots/landing-footer.webp" alt="Night-time footer with a dithered Ithaka wordmark, a crescent moon and a lighthouse beam"></td>
+  </tr>
+  <tr>
+    <td><b>Three scenes, one island.</b> Dusk in the hero, day in the call to action, night in the footer.</td>
+    <td><b>The footer.</b> The wordmark is drawn dot by dot with an ordered dither, lit by a lighthouse.</td>
+  </tr>
+</table>
+
+### Inside the app
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/app-startups.webp" alt="Startups page with a left sidebar and a two-column grid of startup cards showing domain, description, tags and founder count"></td>
+    <td width="50%"><img src="docs/screenshots/app-startup-detail.webp" alt="Trigger.dev detail page with links, a description, research tags, matching tags grouped by market and technology, and the founders"></td>
+  </tr>
+  <tr>
+    <td><b>Startups.</b> Every startup in the database, paginated. The sidebar collapses to icons and remembers your choice.</td>
+    <td><b>A startup up close.</b> What it does, the tags from its website, the tags Ithaka matches on, and who founded it.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/app-calendar.webp" alt="Calendar page inviting you to connect Google Calendar with read-only access"></td>
+    <td width="50%"><img src="docs/screenshots/login.webp" alt="Sign-in card with Continue with Google and an email and password form"></td>
+  </tr>
+  <tr>
+    <td><b>Calendar.</b> Connect Google Calendar read-only to see your week. Meetings with founders Ithaka knows about get a badge linking to their startup.</td>
+    <td><b>Sign in.</b> Google, or email and password.</td>
+  </tr>
+</table>
+
+### On a phone
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/screenshots/mobile-onboarding.webp" alt="Phone view of onboarding asking for a resume upload"></td>
+    <td width="33%"><img src="docs/screenshots/mobile-startups.webp" alt="Phone view of the startups list in a single column"></td>
+    <td width="33%"><img src="docs/screenshots/mobile-menu.webp" alt="Phone view with the navigation drawer open from the left"></td>
+  </tr>
+  <tr>
+    <td><b>Onboarding.</b> Upload a resume and review what Ithaka read before it's saved.</td>
+    <td><b>One column.</b> Pages reflow down to 320px wide, with no sideways scrolling.</td>
+    <td><b>The menu.</b> The sidebar becomes a drawer that slides in from the left.</td>
+  </tr>
+</table>
+
+### Details that hold it together
+
+- **One set of components.** Buttons, inputs, cards, badges and alerts are built on Radix UI with shared variants, so every page looks and behaves the same.
+- **Loading states everywhere.** Each page has a skeleton while it loads, and buttons show a spinner while their action runs.
+- **Motion with purpose.** Animations explain the product or confirm an action, run on transform and opacity only, and respect reduced-motion settings.
+- **Accessible by default.** Visible focus rings, labelled icon buttons, keyboard-reachable menus, and status that never relies on colour alone.
+
 ## How it works
 
 ### 1. Reading your resume
