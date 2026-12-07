@@ -9,6 +9,11 @@ import {
   type ProfileDraft,
   type ProjectDraft,
 } from "@/lib/profile";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input, Textarea } from "@/components/ui/input";
+import { Field, Label } from "@/components/ui/label";
 import { saveProfile } from "./actions";
 
 export function Onboarding({ saved }: { saved: ProfileDraft | null }) {
@@ -25,7 +30,7 @@ function UploadStep({ onParsed }: { onParsed: (d: ProfileDraft) => void }) {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!file) return;
+    if (!file) return setError("Choose your resume first.");
     setError(null);
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
       return setError("Please choose a PDF file.");
@@ -39,29 +44,34 @@ function UploadStep({ onParsed }: { onParsed: (d: ProfileDraft) => void }) {
     setUploading(false);
 
     const data = await res?.json().catch(() => ({}));
-    if (!res?.ok) return setError(data?.error ?? "Upload failed.");
+    if (!res?.ok) return setError(data?.error ?? "Upload failed. Try again.");
     onParsed(data.draft);
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-3">
-      <p className="text-gray-600">Upload your resume (PDF). You&apos;ll review everything before it&apos;s saved.</p>
-      <input
-        type="file"
-        accept="application/pdf,.pdf"
-        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-        className="rounded border p-2"
-      />
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      <button disabled={!file || uploading} className="rounded bg-black p-2 font-medium text-white disabled:opacity-50">
-        {uploading ? "Parsing resume..." : "Upload resume"}
-      </button>
-    </form>
+    <Card>
+      <CardContent>
+        <form onSubmit={onSubmit} className="flex flex-col gap-4">
+          <Field>
+            <Label htmlFor="resume">Resume (PDF, up to 5 MB)</Label>
+            <Input
+              id="resume"
+              type="file"
+              accept="application/pdf,.pdf"
+              disabled={uploading}
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            />
+          </Field>
+          {uploading && <Alert variant="info">Reading your resume. This usually takes under a minute.</Alert>}
+          {error && <Alert variant="error">{error}</Alert>}
+          <Button type="submit" loading={uploading} className="w-full sm:w-auto sm:self-start">
+            {uploading ? "Reading resume…" : "Upload resume"}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
   );
 }
-
-const input = "w-full rounded border p-2";
-const label = "flex flex-col gap-1 text-sm font-medium";
 
 function ConfirmStep({
   draft,
@@ -92,116 +102,157 @@ function ConfirmStep({
     });
   }
 
-  const userFields: [keyof ProfileDraft["user"], string][] = [
-    ["name", "Name"],
-    ["email", "Email"],
-    ["role", "Current role / headline"],
-    ["city", "City"],
-    ["country", "Country"],
-    ["education", "Education"],
+  const userFields: [keyof ProfileDraft["user"], string, string][] = [
+    ["name", "Name", "name"],
+    ["email", "Email", "email"],
+    ["role", "Current role or headline", "organization-title"],
+    ["city", "City", "address-level2"],
+    ["country", "Country", "country-name"],
+    ["education", "Education", "off"],
   ];
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-6">
-      <p className="text-gray-600">
-        This is what we read from your resume. Fix anything that&apos;s wrong, then confirm.{" "}
-        <button type="button" onClick={onReupload} className="underline">
+      <Alert variant="info" className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
+        This is what Ithaka read from your resume. Fix anything that&apos;s wrong, then save.
+        <Button type="button" variant="link" onClick={onReupload} className="text-accent-ink">
           Upload a different resume
-        </button>
-      </p>
+        </Button>
+      </Alert>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">About you</h2>
-        {userFields.map(([key, text]) => (
-          <label key={key} className={label}>
-            {text} *
-            <input
-              className={input}
-              required
-              type={key === "email" ? "email" : "text"}
-              value={draft.user[key]}
-              onChange={(e) => setUser(key, e.target.value)}
-            />
-          </label>
-        ))}
-      </section>
+      <Card>
+        <CardHeader>
+          <CardTitle>About you</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          {userFields.map(([key, text, auto]) => (
+            <Field key={key} className={key === "education" || key === "role" ? "sm:col-span-2" : undefined}>
+              <Label htmlFor={`user-${key}`}>{text}</Label>
+              <Input
+                id={`user-${key}`}
+                required
+                autoComplete={auto}
+                type={key === "email" ? "email" : "text"}
+                value={draft.user[key]}
+                onChange={(e) => setUser(key, e.target.value)}
+              />
+            </Field>
+          ))}
+        </CardContent>
+      </Card>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Experience</h2>
-        {draft.experiences.map((exp, i) => (
-          <fieldset key={i} className="flex flex-col gap-2 rounded border p-3">
-            <div className="grid grid-cols-2 gap-2">
-              <label className={label}>
-                Company
-                <input className={input} value={exp.company} onChange={(e) => setExp(i, "company", e.target.value)} />
-              </label>
-              <label className={label}>
-                Role
-                <input className={input} value={exp.role} onChange={(e) => setExp(i, "role", e.target.value)} />
-              </label>
-            </div>
-            <label className={label}>
-              What you did
-              <textarea rows={4} className={input} value={exp.description} onChange={(e) => setExp(i, "description", e.target.value)} />
-            </label>
-            <button
-              type="button"
-              onClick={() => setDraft({ ...draft, experiences: draft.experiences.filter((_, j) => j !== i) })}
-              className="self-end text-sm text-red-600 underline"
-            >
-              Remove
-            </button>
-          </fieldset>
-        ))}
-        <button
-          type="button"
-          onClick={() => setDraft({ ...draft, experiences: [...draft.experiences, emptyExperience()] })}
-          className="self-start text-sm underline"
-        >
-          + Add experience
-        </button>
-      </section>
+      <Card>
+        <CardHeader>
+          <CardTitle>Experience</CardTitle>
+          <CardDescription>Roles you&apos;ve held. Ithaka matches on what you did, so keep the details.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          {draft.experiences.map((exp, i) => (
+            <fieldset key={i} className="flex flex-col gap-3 rounded-[12px] border border-line bg-white p-4">
+              <legend className="sr-only">Experience {i + 1}</legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field>
+                  <Label htmlFor={`exp-${i}-company`}>Company</Label>
+                  <Input id={`exp-${i}-company`} value={exp.company} onChange={(e) => setExp(i, "company", e.target.value)} />
+                </Field>
+                <Field>
+                  <Label htmlFor={`exp-${i}-role`}>Role</Label>
+                  <Input id={`exp-${i}-role`} value={exp.role} onChange={(e) => setExp(i, "role", e.target.value)} />
+                </Field>
+              </div>
+              <Field>
+                <Label htmlFor={`exp-${i}-description`}>What you did</Label>
+                <Textarea
+                  id={`exp-${i}-description`}
+                  rows={4}
+                  value={exp.description}
+                  onChange={(e) => setExp(i, "description", e.target.value)}
+                />
+              </Field>
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                className="self-end"
+                onClick={() => setDraft({ ...draft, experiences: draft.experiences.filter((_, j) => j !== i) })}
+              >
+                Remove experience
+              </Button>
+            </fieldset>
+          ))}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="self-start"
+            onClick={() => setDraft({ ...draft, experiences: [...draft.experiences, emptyExperience()] })}
+          >
+            Add experience
+          </Button>
+        </CardContent>
+      </Card>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Projects</h2>
-        {draft.projects.map((proj, i) => (
-          <fieldset key={i} className="flex flex-col gap-2 rounded border p-3">
-            <div className="grid grid-cols-2 gap-2">
-              <label className={label}>
-                Project name
-                <input className={input} value={proj.name} onChange={(e) => setProj(i, "name", e.target.value)} />
-              </label>
-              <label className={label}>
-                Tech stack
-                <input className={input} value={proj.techStack} onChange={(e) => setProj(i, "techStack", e.target.value)} />
-              </label>
-            </div>
-            <label className={label}>
-              Description
-              <textarea rows={4} className={input} value={proj.description} onChange={(e) => setProj(i, "description", e.target.value)} />
-            </label>
-            <button
-              type="button"
-              onClick={() => setDraft({ ...draft, projects: draft.projects.filter((_, j) => j !== i) })}
-              className="self-end text-sm text-red-600 underline"
-            >
-              Remove
-            </button>
-          </fieldset>
-        ))}
-        <button
-          type="button"
-          onClick={() => setDraft({ ...draft, projects: [...draft.projects, emptyProject()] })}
-          className="self-start text-sm underline"
-        >
-          + Add project
-        </button>
-      </section>
+      <Card>
+        <CardHeader>
+          <CardTitle>Projects</CardTitle>
+          <CardDescription>Things you built. These carry the most weight in matching.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          {draft.projects.map((proj, i) => (
+            <fieldset key={i} className="flex flex-col gap-3 rounded-[12px] border border-line bg-white p-4">
+              <legend className="sr-only">Project {i + 1}</legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field>
+                  <Label htmlFor={`proj-${i}-name`}>Project name</Label>
+                  <Input id={`proj-${i}-name`} value={proj.name} onChange={(e) => setProj(i, "name", e.target.value)} />
+                </Field>
+                <Field>
+                  <Label htmlFor={`proj-${i}-stack`}>Tech stack</Label>
+                  <Input
+                    id={`proj-${i}-stack`}
+                    value={proj.techStack}
+                    onChange={(e) => setProj(i, "techStack", e.target.value)}
+                  />
+                </Field>
+              </div>
+              <Field>
+                <Label htmlFor={`proj-${i}-description`}>Description</Label>
+                <Textarea
+                  id={`proj-${i}-description`}
+                  rows={4}
+                  value={proj.description}
+                  onChange={(e) => setProj(i, "description", e.target.value)}
+                />
+              </Field>
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                className="self-end"
+                onClick={() => setDraft({ ...draft, projects: draft.projects.filter((_, j) => j !== i) })}
+              >
+                Remove project
+              </Button>
+            </fieldset>
+          ))}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="self-start"
+            onClick={() => setDraft({ ...draft, projects: [...draft.projects, emptyProject()] })}
+          >
+            Add project
+          </Button>
+        </CardContent>
+      </Card>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      <button disabled={saving} className="rounded bg-black p-2 font-medium text-white disabled:opacity-50">
-        {saving ? "Saving..." : "Confirm & save"}
-      </button>
+      {error && <Alert variant="error">{error}</Alert>}
+      <div className="sticky bottom-0 -mx-4 border-t border-line bg-canvas/90 px-4 py-3 backdrop-blur-md sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+        <Button type="submit" loading={saving} size="lg" className="w-full sm:w-auto">
+          {saving ? "Saving…" : "Save profile"}
+        </Button>
+      </div>
     </form>
   );
 }

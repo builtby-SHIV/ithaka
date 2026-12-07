@@ -1,26 +1,161 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-canvas: #f5f5f2;
+  --color-surface: #fafaf7;
+  --color-ink: #171717;
+  --color-ink-hover: #262626;
+  --color-ink-strong: #383838;
+  --color-ink-soft: rgb(38 35 35 / 0.86);
+  --color-ink-muted: rgb(38 35 35 / 0.76);
+  --color-ink-faint: rgb(38 35 35 / 0.66);
+  --color-line: rgb(32 32 32 / 0.1);
+  --color-accent: #2f5a96;
+  --color-accent-soft: #e3ecfb;
+  --color-accent-ink: #1f4fa8;
+  --color-positive: #2f7a4b;
+  --color-positive-soft: #e6f2ea;
+  --color-positive-ink: #1d5e34;
+  --color-caution: #7a5c17;
+  --color-caution-soft: #f6efdc;
+  --color-negative: #a2382a;
+  --color-negative-soft: #fbe5e1;
+  --color-negative-ink: #8a2d22;
+  --color-neutral-soft: #efefec;
+  --color-chrome: #eef1f7;
+  --color-positive-bright: #5fd08a;
+  --color-negative-bright: #e0533f;
+  --color-night: #14284f;
+  --color-night-deep: #0e1d3b;
+  --color-cream: #f4e6d2;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --shadow-card:
+    inset 0 2px 1px 0 #fff, 0 0 0 1px rgb(38 35 35 / 0.08), 0 4px 8px 0 rgb(0 0 0 / 0.03), 0 9px 8px 0 rgb(0 0 0 / 0.02);
+  --shadow-button-light: 0 2px 3px 0 rgb(0 0 0 / 0.06), inset 0 0 0.4px 1.5px rgb(255 255 255 / 0.35), inset 0 2px 0 0 #fff;
+  --shadow-button-dark:
+    0 0 0 1px rgb(64 64 64 / 0.12), inset 0 2px 0 0 rgb(255 255 255 / 0.24), inset 0 -0.5px 2px 0 rgb(0 0 0 / 0.25),
+    0 3px 4px 0 rgb(0 0 0 / 0.16);
+  --shadow-glass: 0 1px 1px rgb(0 0 0 / 0.04), 0 8px 24px -6px rgb(10 20 45 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.7);
+
+  --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    translate: 0 12px;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.rise-in {
+  animation: fade-in 300ms ease-out both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise-in {
+    animation: rise-in 300ms ease-out both;
+  }
+}
+
+@keyframes parallax {
+  from {
+    transform: translateY(calc(var(--depth) * -1));
+  }
+  to {
+    transform: translateY(var(--depth));
+  }
+}
+
+@keyframes progress {
+  from {
+    scale: 0 1;
+  }
+}
+
+.progress-run {
+  transform-origin: left;
+  animation: progress 1200ms linear both;
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes leave-down {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    translate: 0 12px;
+  }
+}
+
+.leave {
+  animation: leave 150ms ease-out both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .leave {
+    animation-name: leave-down;
+  }
+
+  @supports (animation-timeline: view()) {
+    .parallax-scene {
+      view-timeline: --scene block;
+    }
+
+    .parallax-scene .parallax-sky,
+    .parallax-scene .parallax-horizon,
+    .parallax-scene .parallax-near {
+      animation: parallax linear both;
+      animation-timeline: --scene;
+      animation-range: cover 0% cover 100%;
+    }
+
+    .parallax-sky {
+      --depth: 90px;
+    }
+
+    .parallax-horizon {
+      --depth: 45px;
+    }
+
+    .parallax-near {
+      --depth: -15px;
+    }
+  }
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select:not(:disabled),
+  input[type="file"]:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
 }

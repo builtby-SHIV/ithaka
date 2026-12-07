@@ -66,7 +66,10 @@ async function upsertGoogleAccount(googleId: string, rawEmail: string, name: str
 
   const [byEmail] = await db.select().from(accounts).where(eq(accounts.email, email)).limit(1);
   if (byEmail) {
-    await db.update(accounts).set({ googleId, name: byEmail.name ?? name }).where(eq(accounts.id, byEmail.id));
+    await db
+      .update(accounts)
+      .set({ googleId, name: byEmail.name ?? name })
+      .where(eq(accounts.id, byEmail.id));
     return byEmail.id;
   }
 

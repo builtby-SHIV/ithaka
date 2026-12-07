@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { AppHeader, PageShell, PageTitle } from "@/components/app-header";
 import { db } from "@/db";
 import { experiences, projects } from "@/db/schema";
 import { requireAccount } from "@/lib/current-user";
@@ -23,11 +24,19 @@ export default async function OnboardingPage() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-6">
-      <h1 className="text-2xl font-bold">
-        {saved ? "Edit your profile" : `Welcome${account.name ? `, ${account.name.split(" ")[0]}` : ""}`}
-      </h1>
-      <Onboarding saved={saved} />
-    </main>
+    <>
+      <AppHeader href={profile ? "/dashboard" : "/onboarding"} />
+      <PageShell width="max-w-2xl">
+        <PageTitle
+          title={saved ? "Edit your profile" : `Welcome${account.name ? `, ${account.name.split(" ")[0]}` : ""}`}
+          description={
+            saved
+              ? "Changes here re-rank your matches."
+              : "Upload your resume. You'll review everything Ithaka reads before it's saved."
+          }
+        />
+        <Onboarding saved={saved} />
+      </PageShell>
+    </>
   );
 }

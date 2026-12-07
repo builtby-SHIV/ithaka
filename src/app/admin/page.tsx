@@ -2,6 +2,9 @@ import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { founders, startups } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin/session";
+import { AppHeader, PageShell, PageTitle } from "@/components/app-header";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { adminLogout } from "./actions";
 import { SeedForm } from "./seed-form";
 
@@ -23,43 +26,59 @@ export default async function AdminPage() {
   const founderCount = rows.filter((r) => r.founder).length;
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-6">
-      <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Ithaka admin</h1>
-        <div className="flex items-center gap-3 text-sm">
-          <span className="text-gray-600">{admin.username}</span>
-          <form action={adminLogout}>
-            <button className="rounded border px-3 py-1">Log out</button>
-          </form>
-        </div>
-      </header>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Import startups and founders</h2>
-        <SeedForm />
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">
-          Startups ({list.size}) · Founders ({founderCount})
-        </h2>
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b">
-              <th className="py-1 pr-4">Startup</th>
-              <th className="py-1">Founders</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[...list].map(([id, s]) => (
-              <tr key={id} className="border-b align-top">
-                <td className="py-1 pr-4 font-medium">{s.name}</td>
-                <td className="py-1">{s.founders.join(", ") || "—"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-    </main>
+    <>
+      <AppHeader href="/admin" label="Ithaka admin">
+        <span className="hidden px-2 text-[0.8125rem] text-ink-muted sm:inline">{admin.username}</span>
+        <form action={adminLogout}>
+          <SubmitButton variant="ghost" size="sm">
+            Log out
+          </SubmitButton>
+        </form>
+      </AppHeader>
+      <PageShell>
+        <PageTitle title="Startups and founders" description={`${list.size} startups · ${founderCount} founders`} />
+        <Card>
+          <CardHeader>
+            <CardTitle>Import</CardTitle>
+            <CardDescription>Upload a JSON file or paste a list. Existing entries are kept.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <SeedForm />
+          </CardContent>
+        </Card>
+        <Card className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[480px] text-left text-[0.875rem]">
+              <thead className="bg-canvas text-[0.75rem] tracking-[0.05em] text-ink-faint uppercase">
+                <tr>
+                  <th scope="col" className="px-5 py-3 font-medium">
+                    Startup
+                  </th>
+                  <th scope="col" className="px-5 py-3 font-medium">
+                    Founders
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {list.size === 0 ? (
+                  <tr>
+                    <td colSpan={2} className="px-5 py-6 text-center text-ink-muted">
+                      No startups yet. Import some above.
+                    </td>
+                  </tr>
+                ) : (
+                  [...list].map(([id, s]) => (
+                    <tr key={id} className="align-top transition-colors hover:bg-canvas/60">
+                      <td className="px-5 py-3 font-medium text-ink">{s.name}</td>
+                      <td className="px-5 py-3 text-ink-muted">{s.founders.join(", ") || "None listed"}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </PageShell>
+    </>
   );
 }

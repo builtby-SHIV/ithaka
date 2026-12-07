@@ -48,7 +48,10 @@ export async function login(_: AuthState, formData: FormData): Promise<AuthState
       if (e.type === "CredentialsSignin" && "code" in e && e.code === "google_only") {
         return { ...echo, error: "This account uses Google sign-in. Continue with Google." };
       }
-      return { ...echo, error: e.type === "CredentialsSignin" ? "Invalid email or password." : "Something went wrong. Try again." };
+      return {
+        ...echo,
+        error: e.type === "CredentialsSignin" ? "Invalid email or password." : "Something went wrong. Try again.",
+      };
     }
     throw e;
   }

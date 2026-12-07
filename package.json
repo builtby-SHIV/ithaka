@@ -15,10 +15,15 @@
     "db:seed": "tsx src/db/seed/seed-startups.ts",
     "admin:create": "tsx src/db/seed/create-admin.ts",
     "worker": "tsx src/worker/index.ts",
+    "worker:index": "tsx src/worker/indexer.ts",
+    "index:queue": "tsx src/db/seed/queue-indexing.ts",
+    "research:queue": "tsx src/db/seed/queue-research.ts",
     "verify:requeue": "tsx src/db/seed/requeue-verify.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "docmarrow": "^1.1.1",
     "drizzle-orm": "^0.45.4",
     "jose": "^6.3.0",
@@ -26,9 +31,11 @@
     "next-auth": "^5.0.0-beta.32",
     "pg-boss": "^12.41.0",
     "postgres": "^4.2.0",
+    "radix-ui": "^1.8.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
+    "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
